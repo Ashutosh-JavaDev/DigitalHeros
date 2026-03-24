@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Golf Charity Platform — Full Stack Technical Blueprint</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #18181f;
+    --border: #23232e;
+    --accent: #4ade80;
+    --accent2: #818cf8;
+    --accent3: #f472b6;
+    --gold: #fbbf24;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --red: #f87171;
+    --cyan: #22d3ee;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13.5px;
+    line-height: 1.7;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 60px 24px;
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, #1a1a2e 0%, var(--bg) 70%);
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 39px, var(--border) 39px, var(--border) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, var(--border) 39px, var(--border) 40px);
+    opacity: 0.3;
+  }
+  .badge {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 2px;
+    margin-bottom: 32px;
+    position: relative;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(36px, 6vw, 80px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    position: relative;
+    margin-bottom: 24px;
+  }
+  .hero h1 .line1 { color: var(--text); }
+  .hero h1 .line2 { color: var(--accent); }
+  .hero h1 .line3 { color: var(--muted); font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; font-size: 0.7em; }
+  .hero-sub {
+    color: var(--muted);
+    max-width: 600px;
+    margin-bottom: 40px;
+    font-size: 14px;
+    position: relative;
+  }
+  .hero-meta {
+    display: flex;
+    gap: 32px;
+    justify-content: center;
+    position: relative;
+    flex-wrap: wrap;
+  }
+  .hero-meta span {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+  }
+  .hero-meta span b { color: var(--accent); }
+
+  /* NAV */
+  .toc {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,10,15,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .toc-inner {
+    display: flex;
+    gap: 0;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .toc a {
+    display: inline-block;
+    padding: 14px 16px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .toc a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* LAYOUT */
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+  /* SECTIONS */
+  .section {
+    padding: 80px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    margin-bottom: 48px;
+  }
+  .section-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    min-width: 60px;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(22px, 3vw, 36px);
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  @media(max-width:900px) { .grid-2,.grid-3,.grid-4 { grid-template-columns: 1fr; } }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 24px;
+    position: relative;
+  }
+  .card-accent { border-top: 2px solid var(--accent); }
+  .card-purple { border-top: 2px solid var(--accent2); }
+  .card-pink { border-top: 2px solid var(--accent3); }
+  .card-gold { border-top: 2px solid var(--gold); }
+  .card-cyan { border-top: 2px solid var(--cyan); }
+  .card-red { border-top: 2px solid var(--red); }
+
+  .card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--text);
+  }
+  .card p { color: var(--muted); font-size: 12.5px; }
+  .card ul { color: var(--muted); font-size: 12.5px; padding-left: 16px; }
+  .card ul li { margin-bottom: 6px; }
+
+  .tag {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 2px;
+    margin: 3px 3px 3px 0;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .tag.green { color: var(--accent); border-color: var(--accent); }
+  .tag.purple { color: var(--accent2); border-color: var(--accent2); }
+  .tag.gold { color: var(--gold); border-color: var(--gold); }
+  .tag.red { color: var(--red); border-color: var(--red); }
+  .tag.cyan { color: var(--cyan); border-color: var(--cyan); }
+  .tag.pink { color: var(--accent3); border-color: var(--accent3); }
+
+  /* CODE */
+  .code-block {
+    background: #0d0d14;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 24px;
+    overflow-x: auto;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    line-height: 1.8;
+    margin: 16px 0;
+  }
+  .code-block .kw { color: var(--accent2); }
+  .code-block .str { color: var(--accent); }
+  .code-block .cmt { color: var(--muted); font-style: italic; }
+  .code-block .fn { color: var(--gold); }
+  .code-block .type { color: var(--cyan); }
+  .code-block .num { color: var(--accent3); }
+  .code-block .key { color: var(--text); }
+
+  /* ARCH DIAGRAM */
+  .arch-layer {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px 24px;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .arch-label {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    min-width: 120px;
+  }
+  .arch-items { display: flex; gap: 8px; flex-wrap: wrap; }
+  .arch-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 2px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .arch-connector {
+    text-align: center;
+    color: var(--border);
+    font-size: 18px;
+    margin: 2px 0;
+    letter-spacing: 4px;
+  }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; margin: 16px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 10px 16px;
+    text-align: left;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+  td {
+    border: 1px solid var(--border);
+    padding: 10px 16px;
+    color: var(--text);
+    vertical-align: top;
+  }
+  tr:hover td { background: var(--surface); }
+  td code {
+    background: var(--surface2);
+    color: var(--accent);
+    padding: 2px 6px;
+    border-radius: 2px;
+    font-size: 11.5px;
+  }
+
+  /* SPRINT */
+  .sprint {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .sprint-header {
+    background: var(--surface2);
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sprint-header h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .sprint-body { padding: 16px 20px; }
+  .sprint-body ul { list-style: none; color: var(--muted); }
+  .sprint-body li::before { content: '→ '; color: var(--accent); }
+  .sprint-body li { margin-bottom: 6px; font-size: 12.5px; }
+
+  /* RISK */
+  .risk-row {
+    display: grid;
+    grid-template-columns: 180px 1fr 1fr;
+    gap: 16px;
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+    align-items: start;
+  }
+  .risk-row:last-child { border-bottom: none; }
+  .risk-name { font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700; }
+  .risk-desc { color: var(--muted); font-size: 12px; }
+  .risk-mit { color: var(--accent); font-size: 12px; }
+
+  /* DEPLOY STEPS */
+  .step {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 24px;
+    align-items: flex-start;
+  }
+  .step-num {
+    min-width: 36px;
+    height: 36px;
+    background: var(--surface2);
+    border: 1px solid var(--accent);
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+  .step-content h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .step-content p { color: var(--muted); font-size: 12.5px; }
+
+  /* ENV VARS */
+  .env-var {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    margin-bottom: 8px;
+  }
+  .env-key { color: var(--gold); font-size: 12px; min-width: 240px; }
+  .env-val { color: var(--muted); font-size: 12px; }
+
+  /* PRIZE */
+  .prize-bar {
+    margin-bottom: 16px;
+  }
+  .prize-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+  }
+  .prize-track {
+    height: 10px;
+    background: var(--surface2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .prize-fill { height: 100%; border-radius: 2px; transition: width 1s; }
+
+  /* SCHEMA */
+  .schema-table {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .schema-table-header {
+    background: var(--surface2);
+    padding: 10px 16px;
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  .schema-row {
+    display: grid;
+    grid-template-columns: 160px 120px 1fr;
+    gap: 8px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    align-items: center;
+  }
+  .schema-row:last-child { border-bottom: none; }
+  .schema-row:hover { background: var(--surface); }
+  .schema-col { color: var(--text); }
+  .schema-type { color: var(--cyan); }
+  .schema-note { color: var(--muted); }
+  .pk { color: var(--gold); }
+  .fk { color: var(--accent3); }
+
+  /* ASSUMPTION BOX */
+  .assumption {
+    background: #12120a;
+    border: 1px solid var(--gold);
+    border-left: 3px solid var(--gold);
+    border-radius: 4px;
+    padding: 16px 20px;
+    margin: 20px 0;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .assumption b { color: var(--gold); }
+
+  /* UX FLOW */
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 16px 0;
+  }
+  .flow-step {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 8px 16px;
+    border-radius: 2px;
+    font-size: 12px;
+    color: var(--text);
+    text-align: center;
+  }
+  .flow-arrow { color: var(--accent); font-size: 16px; }
+
+  /* INLINE HIGHLIGHTS */
+  .hl { color: var(--accent); }
+  .hl2 { color: var(--accent2); }
+  .hl3 { color: var(--accent3); }
+  .hlg { color: var(--gold); }
+
+  /* FOOTER */
+  footer {
+    padding: 60px 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+  }
+  footer span { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="badge">Full Stack Technical Blueprint · v1.0</div>
+  <h1>
+    <div class="line1">Golf Charity</div>
+    <div class="line2">Subscription Platform</div>
+    <div class="line3">Production-Grade Architecture & Implementation Guide</div>
+  </h1>
+  <p class="hero-sub">Complete system design, API contracts, database schema, draw engine, deployment pipeline, and sprint plan — based on the Digital Heroes PRD.</p>
+  <div class="hero-meta">
+    <span><b>Stack:</b> Next.js + Supabase + Stripe</span>
+    <span><b>Sprints:</b> 6 × 2-Week</span>
+    <span><b>Services:</b> 7 Core Microservices</span>
+    <span><b>Tables:</b> 12 DB Tables</span>
+    <span><b>APIs:</b> 40+ Endpoints</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="toc">
+  <div class="toc-inner">
+    <a href="#s1">01 Requirements</a>
+    <a href="#s2">02 Architecture</a>
+    <a href="#s3">03 Frontend</a>
+    <a href="#s4">04 Backend APIs</a>
+    <a href="#s5">05 Database</a>
+    <a href="#s6">06 Draw Engine</a>
+    <a href="#s7">07 Subscriptions</a>
+    <a href="#s8">08 Charity</a>
+    <a href="#s9">09 Admin Panel</a>
+    <a href="#s10">10 Project Mgmt</a>
+    <a href="#s11">11 Code Starters</a>
+    <a href="#s12">12 Deployment</a>
+    <a href="#s13">13 Scalability</a>
+  </div>
+</nav>
+
+<main>
+
+<!-- ============================================================ S1 REQUIREMENTS ============================================================ -->
+<section class="section" id="s1">
+<div class="container">
+  <div class="section-header">
+    <div class="section-num">01</div>
+    <div class="section-title">Requirements Extraction</div>
+  </div>
+
+  <div class="grid-3" style="margin-bottom:32px">
+    <div class="card card-accent">
+      <h3>Problem Being Solved</h3>
+      <p>Golf enthusiasts lack a single platform that combines performance tracking, competitive excitement (monthly draws), and purposeful giving. Traditional golf platforms are aesthetically dated and emotionally flat. This product fuses sport, gamification, and charity into a subscription SaaS with recurring revenue.</p>
+    </div>
+    <div class="card card-purple">
+      <h3>Business Model</h3>
+      <ul>
+        <li><b>Revenue:</b> Monthly & yearly subscriptions</li>
+        <li><b>Prize Pool:</b> % of sub fee → prize tiers</li>
+        <li><b>Charity:</b> Min 10% of sub → chosen charity</li>
+        <li><b>Draws:</b> Monthly cadence, rollover jackpot</li>
+        <li><b>Moat:</b> Emotional lock-in via charity + draw habit</li>
+      </ul>
+    </div>
+    <div class="card card-pink">
+      <h3>Key Differentiators</h3>
+      <ul>
+        <li>Charity-first emotional design language</li>
+        <li>Rolling 5-score engine (auto-prune)</li>
+        <li>Algorithm-weighted OR random draw</li>
+        <li>Jackpot rollover mechanics</li>
+        <li>Winner proof verification workflow</li>
+        <li>Simulation mode before publish</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:32px">
+    <div>
+      <h3 style="font-family:'Syne',sans-serif;margin-bottom:16px;font-size:16px;">Core Modules</h3>
+      <div class="card" style="margin-bottom:12px">
+        <h3>🔐 Subscription System</h3>
+        <p>Stripe-backed monthly/yearly plans. Webhook-driven lifecycle. Middleware guards on every authenticated route. States: <span class="tag green">active</span> <span class="tag">lapsed</span> <span class="tag red">canceled</span></p>
+      </div>
+      <div class="card" style="margin-bottom:12px">
+        <h3>⛳ Score Management</h3>
+        <p>Rolling 5-score buffer. Stableford format (1–45). New score auto-evicts oldest. Reverse-chrono display. Each score stamped with date + round metadata.</p>
+      </div>
+      <div class="card" style="margin-bottom:12px">
+        <h3>🎰 Draw & Reward Engine</h3>
+        <p>Monthly execution. Random or frequency-weighted algorithm. 3/4/5-number match prize tiers. Jackpot rollover. Admin simulation mode. Multi-winner split logic.</p>
+      </div>
+      <div class="card" style="margin-bottom:12px">
+        <h3>❤️ Charity System</h3>
+        <p>Charity selected at signup. Min 10% contribution. Directory with filters. Spotlight section. Independent donations. Per-charity analytics in admin.</p>
+      </div>
+    </div>
+    <div>
+      <h3 style="font-family:'Syne',sans-serif;margin-bottom:16px;font-size:16px;">User Roles</h3>
+      <div class="card card-cyan" style="margin-bottom:12px">
+        <h3>👁 Public Visitor</h3>
+        <ul>
+          <li>View landing page, charity directory</li>
+          <li>Understand draw mechanics</li>
+          <li>Initiate subscription (CTA gate)</li>
+        </ul>
+      </div>
+      <div class="card card-gold" style="margin-bottom:12px">
+        <h3>🏌️ Registered Subscriber</h3>
+        <ul>
+          <li>Manage profile & settings</li>
+          <li>Enter / edit golf scores</li>
+          <li>Select charity & % contribution</li>
+          <li>View draws, winnings, payout status</li>
+          <li>Upload winner proof documents</li>
+        </ul>
+      </div>
+      <div class="card card-red" style="margin-bottom:12px">
+        <h3>🛡 Administrator</h3>
+        <ul>
+          <li>Full user & subscription control</li>
+          <li>Draw configuration, simulation, publish</li>
+          <li>Charity content management</li>
+          <li>Winner verification & payout tracking</li>
+          <li>Analytics & reporting</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="assumption">
+    <b>⚠ Assumptions Declared:</b><br>
+    1. Stableford scores are self-reported — no API integration with golf handicap systems assumed in MVP.<br>
+    2. Stripe is the payment processor; currency is GBP (UK-first) with multi-currency as Phase 2.<br>
+    3. Prize pool is calculated as 60% of net subscription revenue after charity deductions.<br>
+    4. Draw runs on the 1st of each month via a CRON job. Admin may trigger early.<br>
+    5. Email notifications use Resend (or SendGrid as fallback).<br>
+    6. Winner proof is a screenshot upload (JPG/PNG/PDF, max 5MB), stored in Supabase Storage.
+  </div>
+</div>
+</section>
+
+<!-- ============================================================ S2 ARCHITECTURE ============================================================ -->
+<section class="section" id="s2">
+<div class="container">
+  <div class="section-header">
+    <div class="section-num">02</div>
+    <div class="section-title">System Architecture</div>
+  </div>
+
+  <div class="card card-accent" style="margin-bottom:32px">
+    <h3>Architecture Choice: Next.js 14 (App Router) + Supabase + Serverless API Routes</h3>
+    <p style="margin-top:8px"><b>Why not pure MERN?</b> Next.js gives us SSR for SEO, API routes for backend logic, built-in middleware for auth guards, and edge-ready deployment — all in one repo. Supabase replaces MongoDB + custom auth + storage with a managed PostgreSQL + Auth + Storage stack. This means zero DevOps overhead in MVP, with escape hatches for self-hosting at scale.</p>
+    <div style="margin-top:12px">
+      <span class="tag green">Next.js 14 App Router</span>
+      <span class="tag purple">Supabase (Postgres + Auth + Storage)</span>
+      <span class="tag gold">Stripe Payments</span>
+      <span class="tag cyan">Resend Email</span>
+      <span class="tag">Vercel (Frontend + API)</span>
+      <span class="tag">Render (Draw Engine Worker)</span>
+      <span class="tag pink">Zustand (State)</span>
+    </div>
+  </div>
+
+  <!-- ARCH DIAGRAM -->
+  <h3 style="font-family:'Syne',sans-serif;margin-bottom:20px;font-size:16px;">Textual Architecture Diagram</h3>
+
+  <div class="arch-layer">
+    <div class="arch-label" style="color:var(--accent)">Client Layer</div>
+    <div class="arch-items">
+      <div class="arch-item">Next.js 14 (App Router)</div>
+      <div class="arch-item">React Server Components</div>
+      <div class="arch-item">Zustand (state)</div>
+      <div class="arch-item">Tailwind CSS</div>
+      <div class="arch-item">Framer Motion</div>
+    </div>
+  </div>
+  <div class="arch-connector">↕ HTTPS / REST / Supabase Realtime</div>
+  <div class="arch-layer">
+    <div class="arch-label" style="color:var(--accent2)">API Layer</div>
+    <div class="arch-items">
+      <div class="arch-item">Next.js API Routes (/api/*)</div>
+      <div class="arch-item">Auth Middleware (Supabase JWT)</div>
+      <div class="arch-item">Role Guard Middleware</div>
+      <div class="arch-item">Stripe Webhook Handler</div>
+    </div>
+  </div>
+  <div class="arch-connector">↕ Supabase Client SDK / Stripe SDK</div>
+  <div class="arch-layer">
+    <div class="arch-label" style="color:var(--gold)">Service Layer</div>
+    <div class="arch-items">
+      <div class="arch-item">Auth Service</div>
+      <div class="arch-item">Subscription Service</div>
+      <div class="arch-item">Score Service</div>
+      <div class="arch-item">Draw Engine</div>
+      <div class="arch-item">Charity Service</div>
+      <div class="arch-item">Notification Service</div>
+      <div class="arch-item">Admin Service</div>
+    </div>
+  </div>
+  <div class="arch-connector">↕ Postgres RLS / Direct Queries</div>
+  <div class="arch-layer">
+    <div class="arch-label" style="color:var(--cyan)">Data Layer</div>
+    <div class="arch-items">
+      <div class="arch-item">Supabase PostgreSQL</div>
+      <div class="arch-item">Supabase Storage (proofs)</div>
+      <div class="arch-item">Supabase Realtime (draw results)</div>
+      <div class="arch-item">Redis (rate limiting)</div>
+    </div>
+  </div>
+  <div class="arch-connector">↕ Webhooks</div>
+  <div class="arch-layer">
+    <div class="arch-label" style="color:var(--accent3)">External Layer</div>
+    <div class="arch-items">
+      <div class="arch-item">Stripe (payments)</div>
+      <div class="arch-item">Resend (email)</div>
+      <div class="arch-item">CRON (draw trigger)</div>
+      <div class="arch-item">Vercel (deploy)</div>
+    </div>
+  </div>
+
+  <div style="margin-top:32px">
+    <h3 style="font-family:'Syne',sans-serif;margin-bottom:16px;font-size:16px;">Scalability Strategy</h3>
+    <div class="grid-3">
+      <div class="card">
+        <h3>Multi-Country Readiness</h3>
+        <ul>
+          <li>Stripe handles multi-currency</li>
+          <li>i18n via next-intl</li>
+          <li>Country field on users table</li>
+          <li>Tax-rate table (per region)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Modular Services</h3>
+        <ul>
+          <li>Each service is a standalone module</li>
+          <li>Draw engine extractable as worker</li>
+          <li>API-first — mobile app ready</li>
+          <li>Feature flags via env vars</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Performance</h3>
+        <ul>
+          <li>RSC for zero-JS data pages</li>
+          <li>Supabase connection pooling (pgBouncer)</li>
+          <li>ISR for charity directory</li>
+          <li>Vercel Edge caching on public routes</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============================================================ S3 FRONTEND ============================================================ -->
+<section class="section" id="s3">
+<div class="container">
+  <div class="section-header">
+    <div class="section-num">03</div>
+    <div class="section-title">Frontend & UX Strategy</div>
+  </div>
+
+  <div class="card card-pink" style="margin-bottom:32px">
+    <h3>UI Philosophy — Emotion-Driven, Charity-First</h3>
+    <p style="margin-top:8px">Design language: <b>Refined Darkness</b> — deep background, luminous accent greens, editorial typography. NOT golf greens or plaid. The homepage leads with human impact ("Your subscription fed 3 families this month") before scores or prizes. Motion is purposeful: numbers counting up, charity meters filling, draw reveals with tension.</p>
+    <div style="margin-top:12px">
+      <span class="tag green">Syne (headings)</span>
+      <span class="tag green">DM Sans (body)</span>
+      <span class="tag cyan">Framer Motion (animations)</span>
+      <span class="tag purple">Dark theme primary</span>
+      <span class="tag gold">Accent: Emerald + Violet</span>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif;margin-bottom:20px;font-size:16px;">Pages Breakdown</h3>
+  <div class="grid-2" style="margin-bottom:32px">
+    <div class="card">
+      <h3>/ Homepage (Conversion)</h3>
+      <ul>
+        <li>Hero: "Play Golf. Win Prizes. Fund Change." + animated CTA</li>
+        <li>Live charity impact counter (total donated)</li>
+        <li>How it works: 3-step animated explainer</li>
+        <li>Spotlight charity section (featured card)</li>
+        <li>Draw mechanics visual (prize tiers)</li>
+        <li>Social proof + CTA repeat</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>/dashboard — Subscriber Hub</h3>
+      <ul>
+        <li>Subscription status widget (renewal countdown)</li>
+        <li>Score entry interface (inline editable list)</li>
+        <li>Charity meter (% contribution, animated)</li>
+        <li>Draw participation history</li>
+        <li>Winnings overview with payout status</li>
+        <li>Upload winner proof (drag-and-drop)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>/scores — Score Entry</h3>
+      <ul>
+        <li>5-slot visual scoreboard (slots animate in/out)</li>
+        <li>Range validator: 1–45 only</li>
+        <li>Date picker per score</li>
+        <li>Edit/delete inline</li>
+        <li>Rolling indicator: "Score 3 of 5 will be replaced"</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>/charities — Directory</h3>
+      <ul>
+        <li>Filter by category, region, type</li>
+        <li>Search bar (live debounce)</li>
+        <li>Charity cards with impact stats</li>
+        <li>Individual charity profile page</li>
+        <li>Upcoming golf day events per charity</li>
+        <li>One-off donation option</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>/draws — Draw History</h3>
+      <ul>
+        <li>Past draw results table</li>
+        <li>Current jackpot display (rolling counter)</li>
+        <li>Animated draw reveal (on publish)</li>
+        <li>My participation record</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>/admin — Admin Panel</h3>
+      <ul>
+        <li>User management table (search, edit, suspend)</li>
+        <li>Draw config & simulation runner</li>
+        <li>Charity CMS (add/edit/delete)</li>
+        <li>Winner verification queue</li>
+        <li>Analytics dashboard (charts + KPIs)</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif;margin-bottom:16px;font-size:16px;">Component Architecture (Atomic)</h3>
+  <div class="grid-4">
+    <div class="card"><h3>Atoms</h3><p>Button, Input, Badge, Tag, Avatar, Spinner, Tooltip, Score slot</p></div>
+    <div class="card"><h3>Molecules</h3><p>ScoreEntry row, CharityCard, PrizeBar, DrawResult card, StatWidget</p></div>
+    <div class="card"><h3>Organisms</h3><p>ScoreBoard, Dashboard sidebar, CharityDirectory, WinnerVerifyPanel, DrawConfigForm</p></div>
+    <div class="card"><h3>Pages/Layouts</h3><p>RootLayout, DashboardLayout, AdminLayout, PublicLayout (marketing pages)</p></div>
+  </div>
+
+  <div style="margin-top:32px">
+    <h3 style="font-family:'Syne',sans-serif;margin-bottom:16px;font-size:16px;">State Management: Zustand</h3>
+    <div class="card">
+      <p><b>Why Zustand over Redux:</b> Redux is overkill for this scope. Context API causes re-render storms on score updates. Zustand gives us lightweight global stores with minimal boilerplate, devtools support, and Immer integration for immutable updates.</p>
+      <div style="margin-top:12px">
+        <span class="tag green">useAuthStore</span>
+        <span class="tag green">useSubscriptionStore</span>
+        <span class="tag green">useScoreStore</span>
+        <span class="tag green">useDrawStore</span>
+        <span class="tag green">useCharityStore</span>
+        <span class="tag green">useAdminStore</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:32px">
+    <h3 style="font-family:'Syne',sans-serif;margin-bottom:16px;font-size:16px;">UX Flows</h3>
+    <p style="color:var(--muted);margin-bottom:12px;font-size:12px;">SUBSCRIPTION FLOW</p>
+    <div class="flow">
+      <div class="flow-step">Landing Page</div><div class="flow-arrow">→</div>
+      <div class="flow-step">Sign Up (email + password)</div><div class="flow-arrow">→</div>
+      <div class="flow-step">Select Charity + %</div><div class="flow-arrow">→</div>
+      <div class="flow-step">Choose Plan (monthly/yearly)</div><div class="flow-arrow">→</div>
+      <div class="flow-step">Stripe Checkout</div><div class="flow-arrow">→</div>
+      <div class="flow-step">Webhook confirms → active</div><div class="flow-arrow">→</div>
+      <div class="flow-step">Dashboard</div>
+    </div>
+    <p style="color:var(--muted);margin-bottom:12px;margin-top:20px;font-size:12px;">SCORE ENTRY FLOW</p>
+    <div class="flow">
+      <div class="flow-step">Dashboard / Scores</div><div class="flow-arrow">→</div>
+      <div class="flow-step">Click "Add Score"</div><div class="flow-arrow">→</div>
+      <div class="flow-step">Enter Stableford (1–45) + Date</div><div class="flow-arrow">→</div>
+      <div class="flow-step">Validate range</div><div class="flow-arrow">→</div>
+      <div class="flow-step">If 5 stored → auto-evict oldest</div><div class="flow-arrow">→</div>
+      <div class="flow-step">Saved. Confirm animation.</div>
+    </div>
+    <p style="color:var(--muted);margin-bottom:12px;margin-top:20px;font-size:12px;">DRAW PARTICIPATION FLOW</p>
+    <div class="flow">
+      <div class="flow-step">Active subscriber + ≥1 score</div><div class="flow-arrow">→</div>
+      <div class="flow-step">Auto-entered in monthly draw</div><div class="flow-arrow">→</div>
+      <div class="flow-step">Draw runs (CRON / admin)</div><div class="flow-arrow">→</div>
+      <div class="flow-step">Results published</div><div class="flow-arrow">→</div>
+      <div class="flow-step">Email notification sent</div><div class="flow-arrow">→</div>
+      <div class="flow-step">Winner uploads proof</div><div class="flow-arrow">→</div>
+      <div class="flow-step">Admin verifies → payout</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============================================================ S4 BACKEND & API ============================================================ -->
+<section class="section" id="s4">
+<div class="container">
+  <div class="section-header">
+    <div class="section-num">04</div>
+    <div class="section-title">Backend & API Design</div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Endpoint</th>
+          <th>Method</th>
+          <th>Auth</th>
+          <th>Purpose</th>
+          <th>Service</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- AUTH -->
+        <tr><td colspan="5" style="background:var(--surface2);color:var(--accent);font-family:'Syne',sans-serif;font-size:11px;letter-spacing:.1em">AUTH SERVICE</td></tr>
+        <tr><td><code>/api/auth/signup</code></td><td><span class="tag green">POST</span></td><td>Public</td><td>Register user, create profile row</td><td>Auth</td></tr>
+        <tr><td><code>/api/auth/login</code></td><td><span class="tag green">POST</span></td><td>Public</td><td>Supabase email/password login</td><td>Auth</td></tr>
+        <tr><td><code>/api/auth/logout</code></td><td><span class="tag green">POST</span></td><td>User</td><td>Clear session/token</td><td>Auth</td></tr>
+        <tr><td><code>/api/auth/me</code></td><td><span class="tag cyan">GET</span></td><td>User</td><td>Return current user profile + sub status</td><td>Auth</td></tr>
+        <tr><td><code>/api/auth/update</code></td><td><span class="tag purple">PATCH</span></td><td>User</td><td>Update profile fields</td><td>Auth</td></tr>
+        <!-- SUBSCRIPTION -->
+        <tr><td colspan="5" style="background:var(--surface2);color:var(--accent);font-family:'Syne',sans-serif;font-size:11px;letter-spacing:.1em">SUBSCRIPTION SERVICE</td></tr>
+        <tr><td><code>/api/subscriptions/checkout</code></td><td><span class="tag green">POST</span></td><td>User</td><td>Create Stripe checkout session</td><td>Subscription</td></tr>
+        <tr><td><code>/api/subscriptions/status</code></td><td><span class="tag cyan">GET</span></td><td>User</td><td>Return current subscription state</td><td>Subscription</td></tr>
+        <tr><td><code>/api/subscriptions/cancel</code></td><td><span class="tag green">POST</span></td><td>User</td><td>Cancel subscription (Stripe + DB)</td><td>Subscription</td></tr>
+        <tr><td><code>/api/subscriptions/portal</code></td><td><span class="tag green">POST</span></td><td>User</td><td>Stripe customer portal session</td><td>Subscription</td></tr>
+        <tr><td><code>/api/webhooks/stripe</code></td><td><span class="tag green">POST</span></td><td>Stripe sig</td><td>Handle payment events (paid, failed, canceled)</td><td>Subscription</td></tr>
+        <!-- SCORES -->
+        <tr><td colspan="5" style="background:var(--surface2);color:var(--accent);font-family:'Syne',sans-serif;font-size:11px;letter-spacing:.1em">SCORE SERVICE</td></tr>
+        <tr><td><code>/api/scores</code></td><td><span class="tag cyan">GET</span></td><td>User</td><td>Fetch user's 5 scores (desc order)</td><td>Score</td></tr>
+        <tr><td><code>/api/scores</code></td><td><span class="tag green">POST</span></td><td>Sub</td><td>Add score (triggers rolling eviction)</td><td>Score</td></tr>
+        <tr><td><code>/api/scores/:id</code></td><td><span class="tag purple">PATCH</span></td><td>Sub</td><td>Edit existing score value or date</td><td>Score</td></tr>
+        <tr><td><code>/api/scores/:id</code></td><td><span class="tag red">DELETE</span></td><td>Sub</td><td>Delete a score entry</td><td>Score</td></tr>
+        <tr><td><code>/api/admin/scores/:userId</code></td><td><span class="tag purple">PATCH</span></td><td>Admin</td><td>Admin override score for user</td><td>Score</td></tr>
+        <!-- DRAW -->
+        <tr><td colspan="5" style="background:var(--surface2);color:var(--accent);font-family:'Syne',sans-serif;font-size:11px;letter-spacing:.1em">DRAW ENGINE SERVICE</td></tr>
+        <tr><td><code>/api/draws</code></td><td><span class="tag cyan">GET</span></td><td>Public</td><td>List published draw results</td><td>Draw</td></tr>
+        <tr><td><code>/api/draws/:id</code></td><td><span class="tag cyan">GET</span></td><td>Public</td><td>Single draw result detail</td><td>Draw</td></tr>
+        <tr><td><code>/api/draws/current</code></td><td><span class="tag cyan">GET</span></td><td>User</td><td>Current jackpot + next draw date</td><td>Draw</td></tr>
+        <tr><td><code>/api/admin/draws/simulate</code></td><td><span class="tag green">POST</span></td><td>Admin</td><td>Run draw simulation (no persist)</td><td>Draw</td></tr>
+        <tr><td><code>/api/admin/draws/execute</code></td><td><span class="tag green">POST</span></td><td>Admin</td><td>Execute & publish official draw</td><td>Draw</td></tr>
+        <tr><td><code>/api/admin/draws/config</code></td><td><span class="tag purple">PATCH</span></td><td>Admin</td><td>Set draw mode (random / weighted)</td><td>Draw</td></tr>
+        <!-- CHARITY -->
+        <tr><td colspan="5" style="background:var(--surface2);color:var(--accent);font-family:'Syne',sans-serif;font-size:11px;letter-spacing:.1em">CHARITY SERVICE</td></tr>
+        <tr><td><code>/api/charities</code></td><td><span class="tag cyan">GET</span></td><td>Public</td><td>List charities (filter, search, paginate)</td><td>Charity</td></tr>
+        <tr><td><code>/api/charities/:id</code></td><td><span class="tag cyan">GET</span></td><td>Public</td><td>Individual charity profile</td><td>Charity</td></tr>
+        <tr><td><code>/api/charities/select</code></td><td><span class="tag green">POST</span></td><td>Sub</td><td>Set user's chosen charity</td><td>Charity</td></tr>
+        <tr><td><code>/api/charities/contribution</code></td><td><span class="tag purple">PATCH</span></td><td>Sub</td><td>Update charity % contribution</td><td>Charity</td></tr>
+        <tr><td><code>/api/charities/donate</code></td><td><span class="tag green">POST</span></td><td>User</td><td>One-off independent donation</td><td>Charity</td></tr>
+        <tr><td><code>/api/admin/charities</code></td><td><span class="tag green">POST</span></td><td>Admin</td><td>Add new charity</td><td>Charity</td></tr>
+        <tr><td><code>/api/admin/charities/:id</code></td><td><span class="tag purple">PATCH</span></td><td>Admin</td><td>Edit charity details</td><td>Charity</td></tr>
+        <tr><td><code>/api/admin/charities/:id</code></td><td><span class="tag red">DELETE</span></td><td>Admin</td><td>Remove charity</td><td>Charity</td></tr>
+        <!-- WINNERS -->
+        <tr><td colspan="5" style="background:var(--surface2);color:var(--accent);font-family:'Syne',sans-serif;font-size:11px;letter-spacing:.1em">WINNER VERIFICATION SERVICE</td></tr>
+        <tr><td><code>/api/winners/proof</code></td><td><span class="tag green">POST</span></td><td>Sub</td><td>Upload score proof (multipart/form-data)</td><td>Winner</td></tr>
+        <tr><td><code>/api/winners/my</code></td><td><span class="tag cyan">GET</span></td><td>Sub</td><td>My winnings + payout status</td><td>Winner</td></tr>
+        <tr><td><code>/api/admin/winners</code></td><td><span class="tag cyan">GET</span></td><td>Admin</td><td>List all pending verifications</td><td>Winner</td></tr>
+        <tr><td><code>/api/admin/winners/:id/verify</code></td><td><span class="tag green">POST</span></td><td>Admin</td><td>Approve or reject winner claim</td><td>Winner</td></tr>
+        <tr><td><code>/api/admin/winners/:id/payout</code></td><td><span class="tag purple">PATCH</span></td><td>Admin</td><td>Mark payout as completed</td><td>Winner</td></tr>
+        <!-- ADMIN -->
+        <tr><td colspan="5" style="background:var(--surface2);color:var(--accent);font-family:'Syne',sans-serif;font-size:11px;letter-spacing:.1em">ADMIN SERVICE</td></tr>
+        <tr><td><code>/api/admin/users</code></td><td><span class="tag cyan">GET</span></td><td>Admin</td><td>List all users (paginated, filterable)</td><td>Admin</td></tr>
+        <tr><td><code>/api/admin/users/:id</code></td><td><span class="tag purple">PATCH</span></td><td>Admin</td><td>Edit user, manage subscription</td><td>Admin</td></tr>
+        <tr><td><code>/api/admin/analytics</code></td><td><span class="tag cyan">GET</span></td><td>Admin</td><td>KPIs: users, pool, charity totals, draws</td><td>Admin</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div style="margin-top:32px">
+    <h3 style="font-family:'Syne',sans-serif;margin-bottom:16px;font-size:16px;">Business Logic — Rolling 5-Score</h3>
+    <div class="code-block">
+<span class="cmt">// Score Service — Rolling buffer logic</span>
+<span class="kw">async function</span> <span class="fn">addScore</span>(<span class="key">userId</span>: <span class="type">string</span>, <span class="key">score</span>: <span class="type">number</span>, <span class="key">date</span>: <span class="type">Date</span>) {
+  <span class="cmt">// 1. Validate range</span>
+  <span class="kw">if</span> (score &lt; <span class="num">1</span> || score &gt; <span class="num">45</span>) <span class="kw">throw new</span> <span class="fn">Error</span>(<span class="str">'Score must be 1–45 (Stableford)'</span>);
+
+  <span class="cmt">// 2. Count existing scores</span>
+  <span class="kw">const</span> { count } = <span class="kw">await</span> supabase
+    .from(<span class="str">'scores'</span>).select(<span class="str">'id'</span>, { count: <span class="str">'exact'</span> })
+    .eq(<span class="str">'user_id'</span>, userId);
+
+  <span class="cmt">// 3. Evict oldest if at capacity</span>
+  <span class="kw">if</span> (count &gt;= <span class="num">5</span>) {
+    <span class="kw">const</span> { data: oldest } = <span class="kw">await</span> supabase
+      .from(<span class="str">'scores'</span>).select(<span class="str">'id'</span>).eq(<span class="str">'user_id'</span>, userId)
+      .order(<span class="str">'played_at'</span>, { ascending: <span class="kw">true</span> }).limit(<span class="num">1</span>);
+    <span class="kw">await</span> supabase.from(<span class="str">'scores'</span>).delete().eq(<span class="str">'id'</span>, oldest[<span class="num">0</span>].id);
+  }
+
+  <span class="cmt">// 4. Insert new score</span>
+  <span class="kw">return</span> supabase.from(<span class="str">'scores'</span>).insert({ user_id: userId, value: score, played_at: date });
+}
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============================================================ S5 DATABASE ============================================================ -->
+<section class="section" id="s5">
+<div class="container">
+  <div class="section-header">
+    <div class="section-num">05</div>
+    <div class="section-title">Database Schema Design</div>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <div class="schema-table">
+        <div class="schema-table-header">users</div>
+        <div class="schema-row"><span class="schema-col pk">id</span><span class="schema-type">UUID PK</span><span class="schema-note">Supabase auth.users FK</span></div>
+        <div class="schema-row"><span class="schema-col">email</span><span class="schema-type">TEXT</span><span class="schema-note">UNIQUE, NOT NULL</span></div>
+        <div class="schema-row"><span class="schema-col">full_name</span><span class="schema-type">TEXT</span><span class="schema-note">NOT NULL</span></div>
+        <div class="schema-row"><span class="schema-col">role</span><span class="schema-type">ENUM</span><span class="schema-note">user | admin</span></div>
+        <div class="schema-row"><span class="schema-col">country</span><span class="schema-type">TEXT</span><span class="schema-note">ISO 3166 code</span></div>
+        <div class="schema-row"><span class="schema-col fk">charity_id</span><span class="schema-type">UUID FK</span><span class="schema-note">→ charities.id</span></div>
+        <div class="schema-row"><span class="schema-col">charity_pct</span><span class="schema-type">INT</span><span class="schema-note">Default: 10, min: 10</span></div>
+        <div class="schema-row"><span class="schema-col">created_at</span><span class="schema-type">TIMESTAMPTZ</span><span class="schema-note">auto</span></div>
+      </div>
+
+      <div class="schema-table">
+        <div class="schema-table-header">subscriptions</div>
+        <div class="schema-row"><span class="schema-col pk">id</span><span class="schema-type">UUID PK</span><span class="schema-note"></span></div>
+        <div class="schema-row"><span class="schema-col fk">user_id</span><span class="schema-type">UUID FK</span><span class="schema-note">→ users.id</span></div>
+        <div class="schema-row"><span class="schema-col">stripe_sub_id</span><span class="schema-type">TEXT</span><span class="schema-note">UNIQUE</span></div>
+        <div class="schema-row"><span class="schema-col">stripe_customer_id</span><span class="schema-type">TEXT</span><span class="schema-note"></span></div>
+        <div class="schema-row"><span class="schema-col">plan</span><span class="schema-type">ENUM</span><span class="schema-note">monthly | yearly</span></div>
+        <div class="schema-row"><span class="schema-col">status</span><span class="schema-type">ENUM</span><span class="schema-note">active | lapsed | canceled</span></div>
+        <div class="schema-row"><span class="schema-col">amount_pence</span><span class="schema-type">INT</span><span class="schema-note">in pence/cents</span></div>
+        <div class="schema-row"><span class="schema-col">current_period_end</span><span class="schema-type">TIMESTAMPTZ</span><span class="schema-note">from Stripe</span></div>
+        <div class="schema-row"><span class="schema-col">canceled_at</span><span class="schema-type">TIMESTAMPTZ</span><span class="schema-note">nullable</span></div>
+      </div>
+
+      <div class="schema-table">
+        <div class="schema-table-header">scores</div>
+        <div class="schema-row"><span class="schema-col pk">id</span><span class="schema-type">UUID PK</span><span class="schema-note"></span></div>
+        <div class="schema-row"><span class="schema-col fk">user_id</span><span class="schema-type">UUID FK</span><span class="schema-note">→ users.id</span></div>
+        <div class="schema-row"><span class="schema-col">value</span><span class="schema-type">INT</span><span class="schema-note">CHECK: 1–45</span></div>
+        <div class="schema-row"><span class="schema-col">played_at</span><span class="schema-type">DATE</span><span class="schema-note">NOT NULL</span></div>
+        <div class="schema-row"><span class="schema-col">admin_override</span><span class="schema-type">BOOL</span><span class="schema-note">default false</span></div>
+        <div class="schema-row"><span class="schema-col">created_at</span><span class="schema-type">TIMESTAMPTZ</span><span class="schema-note">auto</span></div>
+        <div class="schema-row"><span class="schema-col"></span><span class="schema-type">INDEX</span><span class="schema-note">idx_scores_user_date (user_id, played_at)</span></div>
+      </div>
+
+      <div class="schema-table">
+        <div class="schema-table-header">charities</div>
+        <div class="schema-row"><span class="schema-col pk">id</span><span class="schema-type">UUID PK</span><span class="schema-note"></span></div>
+        <div class="schema-row"><span class="schema-col">name</span><span class="schema-type">TEXT</span><span class="schema-note">NOT NULL</span></div>
+        <div class="schema-row"><span class="schema-col">slug</span><span class="schema-type">TEXT</span><span class="schema-note">UNIQUE</span></div>
+        <div class="schema-row"><span class="schema-col">description</span><span class="schema-type">TEXT</span><span class="schema-note"></span></div>
+        <div class="schema-row"><span class="schema-col">category</span><span class="schema-type">TEXT</span><span class="schema-note">health | sport | education…</span></div>
+        <div class="schema-row"><span class="schema-col">logo_url</span><span class="schema-type">TEXT</span><span class="schema-note">Supabase Storage URL</span></div>
+        <div class="schema-row"><span class="schema-col">is_featured</span><span class="schema-type">BOOL</span><span class="schema-note">spotlight on homepage</span></div>
+        <div class="schema-row"><span class="schema-col">is_active</span><span class="schema-type">BOOL</span><span class="schema-note">default true</span></div>
+        <div class="schema-row"><span class="schema-col">total_received</span><span class="schema-type">INT</span><span class="schema-note">computed/denormalized</span></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="schema-table">
+        <div class="schema-table-header">draws</div>
+        <div class="schema-row"><span class="schema-col pk">id</span><span class="schema-type">UUID PK</span><span class="schema-note"></span></div>
+        <div class="schema-row"><span class="schema-col">month</span><span class="schema-type">DATE</span><span class="schema-note">first of month</span></div>
+        <div class="schema-row"><span class="schema-col">mode</span><span class="schema-type">ENUM</span><span class="schema-note">random | weighted</span></div>
+        <div class="schema-row"><span class="schema-col">drawn_numbers</span><span class="schema-type">INT[]</span><span class="schema-note">5 numbers array</span></div>
+        <div class="schema-row"><span class="schema-col">pool_total_pence</span><span class="schema-type">INT</span><span class="schema-note">full prize pool</span></div>
+        <div class="schema-row"><span class="schema-col">jackpot_carried</span><span class="schema-type">INT</span><span class="schema-note">rollover from prev</span></div>
+        <div class="schema-row"><span class="schema-col">status</span><span class="schema-type">ENUM</span><span class="schema-note">pending|published|simulation</span></div>
+        <div class="schema-row"><span class="schema-col">published_at</span><span class="schema-type">TIMESTAMPTZ</span><span class="schema-note">nullable</span></div>
+        <div class="schema-row"><span class="schema-col">executed_by</span><span class="schema-type">UUID FK</span><span class="schema-note">→ users.id (admin)</span></div>
+      </div>
+
+      <div class="schema-table">
+        <div class="schema-table-header">winners</div>
+        <div class="schema-row"><span class="schema-col pk">id</span><span class="schema-type">UUID PK</span><span class="schema-note"></span></div>
+        <div class="schema-row"><span class="schema-col fk">draw_id</span><span class="schema-type">UUID FK</span><span class="schema-note">→ draws.id</span></div>
+        <div class="schema-row"><span class="schema-col fk">user_id</span><span class="schema-type">UUID FK</span><span class="schema-note">→ users.id</span></div>
+        <div class="schema-row"><span class="schema-col">match_type</span><span class="schema-type">ENUM</span><span class="schema-note">3_match | 4_match | 5_match</span></div>
+        <div class="schema-row"><span class="schema-col">prize_pence</span><span class="schema-type">INT</span><span class="schema-note">their share</span></div>
+        <div class="schema-row"><span class="schema-col">verify_status</span><span class="schema-type">ENUM</span><span class="schema-note">pending|approved|rejected</span></div>
+        <div class="schema-row"><span class="schema-col">proof_url</span><span class="schema-type">TEXT</span><span class="schema-note">Supabase Storage</span></div>
+        <div class="schema-row"><span class="schema-col">payout_status</span><span class="schema-type">ENUM</span><span class="schema-note">pending | paid</span></div>
+        <div class="schema-row"><span class="schema-col">paid_at</span><span class="schema-type">TIMESTAMPTZ</span><span class="schema-note">nullable</span></div>
+      </div>
+
+      <div class="schema-table">
+        <div class="schema-table-header">transactions</div>
+        <div class="schema-row"><span class="schema-col pk">id</span><span class="schema-type">UUID PK</span><span class="schema-note"></span></div>
+        <div class="schema-row"><span class="schema-col fk">user_id</span><span class="schema-type">UUID FK</span><span class="schema-note">→ users.id</span></div>
+        <div class="schema-row"><span class="schema-col">type</span><span class="schema-type">ENUM</span><span class="schema-note">subscription|charity|prize</span></div>
+        <div class="schema-row"><span class="schema-col">amount_pence</span><span class="schema-type">INT</span><span class="schema-note"></span></div>
+        <div class="schema-row"><span class="schema-col">stripe_invoice_id</span><span class="schema-type">TEXT</span><span class="schema-note">nullable</span></div>
+        <div class="schema-row"><span class="schema-col fk">charity_id</span><span class="schema-type">UUID FK</span><span class="schema-note">nullable</span></div>
+        <div class="schema-row"><span class="schema-col">created_at</span><span class="schema-type">TIMESTAMPTZ</span><span class="schema-note">auto</span></div>
+      </div>
+
+      <div class="schema-table">
+        <div class="schema-table-header">draw_config</div>
+        <div class="schema-row"><span class="schema-col pk">id</span><span class="schema-type">UUID PK</span><span class="schema-note">singleton row</span></div>
+        <div class="schema-row"><span class="schema-col">mode</span><span class="schema-type">ENUM</span><span class="schema-note">random | weighted</span></div>
+        <div class="schema-row"><span class="schema-col">jackpot_balance</span><span class="schema-type">INT</span><span class="schema-note">current rollover pot</span></div>
+        <div class="schema-row"><span class="schema-col">prize_pool_pct</span><span class="schema-type">INT</span><span class="schema-note">% of sub for prize</span></div>
+        <div class="schema-row"><span class="schema-col">charity_min_pct</span><span class="schema-type">INT</span><span class="schema-note">min 10</span></div>
+        <div class="schema-row"><span class="schema-col">updated_at</span><span class="schema-type">TIMESTAMPTZ</span><span class="schema-note">auto</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============================================================ S6 DRAW ENGINE ============================================================ -->
+<section class="section" id="s6">
+<div class="container">
+  <div class="section-header">
+    <div class="section-num">06</div>
+    <div class="section-title">Draw Engine</div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:32px">
+    <div class="card card-accent">
+      <h3>Mode A — Random Draw</h3>
+      <p>Cryptographically secure random number selection. Generate 5 unique numbers from the full pool of all active subscribers' scores. Standard lottery-style. Each subscriber's 5 scores are treated as their "ticket numbers."</p>
+    </div>
+    <div class="card card-purple">
+      <h3>Mode B — Frequency-Weighted Draw</h3>
+      <p>Scores appearing most/least frequently across all subscribers are weighted. Less common scores get higher weight — rewarding distinctive performance. Uses weighted random selection (Fisher-Yates variant with probability mass function).</p>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif;margin-bottom:16px;font-size:16px;">Prize Pool Distribution</h3>
+  <div class="card" style="margin-bottom:32px">
+    <div class="prize-bar">
+      <div class="prize-label"><span class="hlg">🏆 5-Number Match (Jackpot)</span><span class="hlg">40%</span></div>
+      <div class="prize-track"><div class="prize-fill" style="width:40%;background:var(--gold)"></div></div>
+    </div>
+    <div class="prize-bar">
+      <div class="prize-label"><span class="hl2">🥈 4-Number Match</span><span class="hl2">35%</span></div>
+      <div class="prize-track"><div class="prize-fill" style="width:35%;background:var(--accent2)"></div></div>
+    </div>
+    <div class="prize-bar">
+      <div class="prize-label"><span class="hl">🥉 3-Number Match</span><span class="hl">25%</span></div>
+      <div class="prize-track"><div class="prize-fill" style="width:25%;background:var(--accent)"></div></div>
+    </div>
+    <p style="color:var(--muted);font-size:12px;margin-top:16px">Multiple winners in same tier → prize split equally. 5-match jackpot rolls over if unclaimed. 3-match and 4-match do NOT rollover.</p>
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif;margin-bottom:16px;font-size:16px;">Draw Engine Core Logic</h3>
+  <div class="code-block">
+<span class="cmt">// draw-engine.ts — Production Draw Engine</span>
+<span class="kw">interface</span> <span class="type">DrawResult</span> {
+  drawn_numbers: <span class="type">number</span>[];
+  winners: { userId: <span class="type">string</span>; matchType: <span class="type">string</span>; prizeShare: <span class="type">number</span> }[];
+  jackpotRolled: <span class="type">boolean</span>;
+}
+
+<span class="kw">async function</span> <span class="fn">executeDraw</span>(<span class="key">mode</span>: <span class="str">'random'</span> | <span class="str">'weighted'</span>, <span class="key">poolTotal</span>: <span class="type">number</span>, <span class="key">jackpotCarry</span>: <span class="type">number</span>) {
+  <span class="cmt">// 1. Fetch all active subscribers with ≥1 score</span>
+  <span class="kw">const</span> participants = <span class="kw">await</span> <span class="fn">getActiveSubscribersWithScores</span>();
+
+  <span class="cmt">// 2. Generate 5 drawn numbers</span>
+  <span class="kw">const</span> drawnNumbers = mode === <span class="str">'weighted'</span>
+    ? <span class="fn">weightedDraw</span>(participants)
+    : <span class="fn">randomDraw</span>();
+
+  <span class="cmt">// 3. Match participants</span>
+  <span class="kw">const</span> winners5 = participants.<span class="fn">filter</span>(p => <span class="fn">matchCount</span>(p.scores, drawnNumbers) === <span class="num">5</span>);
+  <span class="kw">const</span> winners4 = participants.<span class="fn">filter</span>(p => <span class="fn">matchCount</span>(p.scores, drawnNumbers) === <span class="num">4</span>);
+  <span class="kw">const</span> winners3 = participants.<span class="fn">filter</span>(p => <span class="fn">matchCount</span>(p.scores, drawnNumbers) === <span class="num">3</span>);
+
+  <span class="cmt">// 4. Calculate prize splits</span>
+  <span class="kw">const</span> jackpotPool = (poolTotal * <span class="num">0.40</span>) + jackpotCarry;
+  <span class="kw">const</span> pool4 = poolTotal * <span class="num">0.35</span>;
+  <span class="kw">const</span> pool3 = poolTotal * <span class="num">0.25</span>;
+
+  <span class="cmt">// 5. Handle jackpot rollover</span>
+  <span class="kw">const</span> jackpotRolled = winners5.length === <span class="num">0</span>;
+  <span class="kw">if</span> (jackpotRolled) <span class="kw">await</span> <span class="fn">addToJackpotRollover</span>(jackpotPool);
+
+  <span class="kw">return</span> {
+    drawn_numbers: drawnNumbers,
+    winners: [
+      ...winners5.<span class="fn">map</span>(w => ({ userId: w.id, matchType: <span class="str">'5_match'</span>, prizeShare: jackpotPool / winners5.length })),
+      ...winners4.<span class="fn">map</span>(w => ({ userId: w.id, matchType: <span class="str">'4_match'</span>, prizeShare: pool4 / winners4.length })),
+      ...winners3.<span class="fn">map</span>(w => ({ userId: w.id, matchType: <span class="str">'3_match'</span>, prizeShare: pool3 / winners3.length })),
+    ],
+    jackpotRolled,
+  };
+}
+
+<span class="cmt">// Weighted draw: scores appearing rarely get higher probability</span>
+<span class="kw">function</span> <span class="fn">weightedDraw</span>(<span class="key">participants</span>): <span class="type">number</span>[] {
+  <span class="kw">const</span> freq: <span class="type">Record</span>&lt;<span class="type">number</span>, <span class="type">number</span>&gt; = {};
+  participants.<span class="fn">forEach</span>(p => p.scores.<span class="fn">forEach</span>(s => freq[s] = (freq[s]||<span class="num">0</span>) + <span class="num">1</span>));
+  <span class="kw">const</span> maxFreq = Math.<span class="fn">max</span>(...Object.<span class="fn">values</span>(freq));
+  <span class="kw">const</span> weights = Object.<span class="fn">fromEntries</span>(
+    Object.<span class="fn">entries</span>(freq).<span class="fn">map</span>(([n,f]) => [n, maxFreq - f + <span class="num">1</span>])
+  );
+  <span class="kw">return</span> <span class="fn">weightedSample</span>(Object.<span class="fn">keys</span>(weights).<span class="fn">map</span>(Number), weights, <span class="num">5</span>);
+}
+  </div>
+
+  <div style="margin-top:24px">
+    <h3 style="font-family:'Syne',sans-serif;margin-bottom:16px;font-size:16px;">Edge Cases</h3>
+    <div class="grid-3">
+      <div class="card card-red">
+        <h3>No Winner (5-Match)</h3>
+        <p>Jackpot pool rolls over to next month. Amount stored in <code>draw_config.jackpot_balance</code>. Added to next month's jackpot pool automatically on execute.</p>
+      </div>
+      <div class="card card-gold">
+        <h3>Multiple Winners Same Tier</h3>
+        <p>Prize for that tier is divided equally. E.g. 3 × 4-match winners each get 35% pool ÷ 3. All 3 must complete verification to receive payout.</p>
+      </div>
+      <div class="card card-purple">
+        <h3>Fraud Prevention</h3>
+        <ul>
+          <li>Score range hard-enforced DB-side (CHECK constraint)</li>
+          <li>Proof upload required before payout</li>
+          <li>Admin manual approval step</li>
+          <li>IP rate limiting on score entry (max 5/day)</li>
+          <li>Audit log on all admin overrides</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============================================================ S7 SUBSCRIPTIONS ============================================================ -->
+<section class="section" id="s7">
+<div class="container">
+  <div class="section-header">
+    <div class="section-num">07</div>
+    <div class="section-title">Subscription System</div>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <h3 style="font-family:'Syne',sans-serif;margin-bottom:16px;font-size:16px;">Stripe Integration Flow</h3>
+      <div class="flow" style="flex-direction:column;align-items:flex-start">
+        <div class="flow-step" style="width:100%">1. User selects plan → POST /api/subscriptions/checkout</div>
+        <div class="flow-arrow" style="align-self:center">↓</div>
+        <div class="flow-step" style="width:100%">2. Create/retrieve Stripe Customer ID</div>
+        <div class="flow-arrow" style="align-self:center">↓</div>
+        <div class="flow-step" style="width:100%">3. Create Stripe Checkout Session (price ID from plan)</div>
+        <div class="flow-arrow" style="align-self:center">↓</div>
+        <div class="flow-step" style="width:100%">4. Redirect to Stripe hosted checkout page</div>
+        <div class="flow-arrow" style="align-self:center">↓</div>
+        <div class="flow-step" style="width:100%">5. Stripe fires webhook → /api/webhooks/stripe</div>
+        <div class="flow-arrow" style="align-self:center">↓</div>
+        <div class="flow-step" style="width:100%">6. Verify Stripe signature. Handle events.</div>
+        <div class="flow-arrow" style="align-self:center">↓</div>
+        <div class="flow-step" style="width:100%">7. Upsert subscriptions table. Set status = active.</div>
+        <div class="flow-arrow" style="align-self:center">↓</div>
+        <div class="flow-step" style="width:100%">8. Redirect user to /dashboard</div>
+      </div>
+    </div>
+    <div>
+      <h3 style="font-family:'Syne',sans-serif;margin-bottom:16px;font-size:16px;">Webhook Event Handling</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Stripe Event</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td><code>checkout.session.completed</code></td><td>Set status → active, record period_end</td></tr>
+            <tr><td><code>invoice.payment_succeeded</code></td><td>Renew period_end, keep active</td></tr>
+            <tr><td><code>invoice.payment_failed</code></td><td>Set status → lapsed, send warning email</td></tr>
+            <tr><td><code>customer.subscription.deleted</code></td><td>Set status → canceled, lock dashboard</td></tr>
+            <tr><td><code>customer.subscription.updated</code></td><td>Sync plan changes (monthly↔yearly)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:20px">
+        <h3 style="font-family:'Syne',sans-serif;margin-bottom:12px;font-size:14px;">Access Control Middleware</h3>
+        <div class="code-block">
+<span class="cmt">// middleware.ts (Next.js)</span>
+<span class="kw">export async function</span> <span class="fn">middleware</span>(req: <span class="type">NextRequest</span>) {
+  <span class="kw">const</span> { user } = <span class="kw">await</span> <span class="fn">getSupabaseUser</span>(req);
+  <span class="kw">if</span> (!user) <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/login'</span>);
+
+  <span class="kw">const</span> sub = <span class="kw">await</span> <span class="fn">getSubscription</span>(user.id);
+  <span class="kw">const</span> protected = [<span class="str">'/dashboard'</span>, <span class="str">'/scores'</span>, <span class="str">'/draws'</span>];
+
+  <span class="kw">if</span> (protected.<span class="fn">some</span>(p => req.nextUrl.pathname.<span class="fn">startsWith</span>(p)) && sub?.status !== <span class="str">'active'</span>) {
+    <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/subscribe?reason=expired'</span>);
+  }
+}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============================================================ S8 CHARITY ============================================================ -->
+<section class="section" id="s8">
+<div class="container">
+  <div class="section-header">
+    <div class="section-num">08</div>
+    <div class="section-title">Charity System</div>
+  </div>
+
+  <div class="grid-3">
+    <div class="card card-pink">
+      <h3>Contribution Logic</h3>
+      <ul>
+        <li>Min 10% of subscription fee enforced at DB level</li>
+        <li>User can increase voluntarily (slider UI)</li>
+        <li>Charity amount = sub_fee × (charity_pct / 100)</li>
+        <li>Deducted before prize pool calculation</li>
+        <li>Logged in transactions table (type: charity)</li>
+        <li>Charity total updated on each payment webhook</li>
+      </ul>
+    </div>
+    <div class="card card-cyan">
+      <h3>Directory Features</h3>
+      <ul>
+        <li>ISR-cached charity list page (/charities)</li>
+        <li>Filter: category, region, type</li>
+        <li>Live search with debounce (300ms)</li>
+        <li>Individual profile: bio, images, events</li>
+        <li>Featured/spotlight slot (admin-configurable)</li>
+        <li>Event: "Golf Day" displayed with date + location</li>
+      </ul>
+    </div>
+    <div class="card card-gold">
+      <h3>Independent Donations</h3>
+      <ul>
+        <li>Separate Stripe Payment Intent (not subscription)</li>
+        <li>No login required (public user can donate)</li>
+        <li>Amount → charity directly logged in transactions</li>
+        <li>Confirmation email via Resend</li>
+        <li>Donor can optionally create account post-donation</li>
+      </ul>
+    </div>
+  </div>
+
+  <div style="margin-top:24px">
+    <div class="code-block">
+<span class="cmt">// Charity contribution calculation on webhook</span>
+<span class="kw">async function</span> <span class="fn">processSubscriptionPayment</span>(<span class="key">invoice</span>: <span class="type">Stripe.Invoice</span>) {
+  <span class="kw">const</span> user = <span class="kw">await</span> <span class="fn">getUserByStripeCustomer</span>(invoice.customer);
+  <span class="kw">const</span> grossPence = invoice.amount_paid;
+  <span class="kw">const</span> charityPct = user.charity_pct ?? <span class="num">10</span>;
+  <span class="kw">const</span> charityPence = Math.<span class="fn">floor</span>(grossPence * (charityPct / <span class="num">100</span>));
+  <span class="kw">const</span> prizePence = Math.<span class="fn">floor</span>((grossPence - charityPence) * <span class="num">0.60</span>); <span class="cmt">// 60% of net → prize pool</span>
+
+  <span class="kw">await</span> <span class="fn">logTransaction</span>({ userId: user.id, type: <span class="str">'charity'</span>, amount: charityPence, charityId: user.charity_id });
+  <span class="kw">await</span> <span class="fn">logTransaction</span>({ userId: user.id, type: <span class="str">'subscription'</span>, amount: grossPence, stripeInvoiceId: invoice.id });
+  <span class="kw">await</span> <span class="fn">addToPrizePool</span>(prizePence);
+  <span class="kw">await</span> <span class="fn">updateCharityTotal</span>(user.charity_id, charityPence);
+}
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============================================================ S9 ADMIN PANEL ============================================================ -->
+<section class="section" id="s9">
+<div class="container">
+  <div class="section-header">
+    <div class="section-num">09</div>
+    <div class="section-title">Admin Panel</div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card card-accent">
+      <h3>User Management</h3>
+      <ul>
+        <li>Searchable, sortable user table (react-table)</li>
+        <li>View full profile: scores, sub status, charity</li>
+        <li>Edit profile fields (name, email)</li>
+        <li>Override scores (logged in audit trail)</li>
+        <li>Cancel/reactivate subscription</li>
+        <li>Suspend account (blocks login)</li>
+      </ul>
+    </div>
+    <div class="card card-purple">
+      <h3>Draw Management</h3>
+      <ul>
+        <li>Set draw mode: random or weighted</li>
+        <li>Run simulation (returns preview, does not persist)</li>
+        <li>Manually trigger draw early</li>
+        <li>Review simulation result before publishing</li>
+        <li>Publish: saves draw, notifies winners via email</li>
+        <li>View jackpot rollover balance</li>
+      </ul>
+    </div>
+    <div class="card card-gold">
+      <h3>Charity Management</h3>
+      <ul>
+        <li>Add/edit/delete charity records</li>
+        <li>Upload charity logo (Supabase Storage)</li>
+        <li>Set featured/spotlight status</li>
+        <li>Manage golf day events per charity</li>
+        <li>View per-charity contribution totals</li>
+      </ul>
+    </div>
+    <div class="card card-red">
+      <h3>Winner Verification</h3>
+      <ul>
+        <li>Queue of pending verifications</li>
+        <li>View uploaded proof (image/PDF in modal)</li>
+        <li>Approve (verify_status → approved)</li>
+        <li>Reject with reason (email sent to user)</li>
+        <li>Mark payout as completed (payout_status → paid)</li>
+        <li>Timestamp of all state changes</li>
+      </ul>
+    </div>
+    <div class="card card-cyan">
+      <h3>Analytics Dashboard</h3>
+      <ul>
+        <li>Total active / lapsed / canceled users</li>
+        <li>Monthly revenue (current + trend chart)</li>
+        <li>Total prize pool (current + distributed)</li>
+        <li>Total charity contributions (all + per charity)</li>
+        <li>Draw participation rate</li>
+        <li>Score entry frequency chart</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Simulation Mode (Critical)</h3>
+      <p>Admin can run draw in <code>simulation</code> mode — identical logic to production but results are NOT persisted and winners are NOT notified. Returns a preview JSON including matched users, prize amounts, and jackpot status. Admin reviews, then clicks "Publish" to run the real draw.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============================================================ S10 PROJECT MGMT ============================================================ -->
+<section class="section" id="s10">
+<div class="container">
+  <div class="section-header">
+    <div class="section-num">10</div>
+    <div class="section-title">Project Management</div>
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif;margin-bottom:20px;font-size:16px;">Agile Sprint Plan (6 × 2-Week Sprints)</h3>
+
+  <div class="sprint">
+    <div class="sprint-header">
+      <h4>Sprint 1 — Foundation (Weeks 1–2)</h4>
+      <span class="tag green">Setup</span>
+    </div>
+    <div class="sprint-body">
+      <ul>
+        <li>Supabase project setup, schema migrations, RLS policies</li>
+        <li>Next.js 14 project scaffold (App Router, Tailwind, TypeScript)</li>
+        <li>Supabase Auth integration (signup, login, session middleware)</li>
+        <li>Environment variables, Vercel project init</li>
+        <li>Base component library (Button, Input, Card, Layout shells)</li>
+        <li><b>Milestone:</b> User can sign up, log in, reach empty dashboard</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sprint">
+    <div class="sprint-header">
+      <h4>Sprint 2 — Subscription + Scores (Weeks 3–4)</h4>
+      <span class="tag purple">Core</span>
+    </div>
+    <div class="sprint-body">
+      <ul>
+        <li>Stripe integration: products, prices, checkout session</li>
+        <li>Stripe webhook handler + all subscription events</li>
+        <li>Subscription middleware (access guards)</li>
+        <li>Score entry API + rolling-5 eviction logic</li>
+        <li>Score UI: 5-slot board, add/edit/delete</li>
+        <li><b>Milestone:</b> Full subscription flow functional. Scores save + roll correctly.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sprint">
+    <div class="sprint-header">
+      <h4>Sprint 3 — Charity + Draw Engine (Weeks 5–6)</h4>
+      <span class="tag gold">Engine</span>
+    </div>
+    <div class="sprint-body">
+      <ul>
+        <li>Charity CRUD APIs + directory page (ISR)</li>
+        <li>Charity selection at signup flow</li>
+        <li>Contribution % slider + update API</li>
+        <li>Draw engine: random + weighted modes</li>
+        <li>Prize pool calculation + jackpot rollover logic</li>
+        <li>Simulation mode (no-persist preview)</li>
+        <li><b>Milestone:</b> Draw can be simulated and executed. Charity contributions log correctly.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sprint">
+    <div class="sprint-header">
+      <h4>Sprint 4 — Admin Panel + Winner Verification (Weeks 7–8)</h4>
+      <span class="tag cyan">Admin</span>
+    </div>
+    <div class="sprint-body">
+      <ul>
+        <li>Admin dashboard layout + role guard</li>
+        <li>User management table (search, edit, override)</li>
+        <li>Draw configuration + publish flow</li>
+        <li>Winner verification queue + approve/reject</li>
+        <li>Proof upload (Supabase Storage)</li>
+        <li>Payout tracking</li>
+        <li><b>Milestone:</b> Admin can manage all platform data. Winner workflow end-to-end.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sprint">
+    <div class="sprint-header">
+      <h4>Sprint 5 — UI Polish + Email + Analytics (Weeks 9–10)</h4>
+      <span class="tag pink">UI</span>
+    </div>
+    <div class="sprint-body">
+      <ul>
+        <li>Homepage: hero, charity impact counter, how-it-works, CTA</li>
+        <li>Framer Motion animations (page transitions, score animations, draw reveal)</li>
+        <li>Email notifications via Resend (draw results, winner alerts, payment receipts)</li>
+        <li>Admin analytics charts (Recharts)</li>
+        <li>Mobile responsiveness pass</li>
+        <li><b>Milestone:</b> Full visual quality. Emails sending. Mobile functional.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sprint">
+    <div class="sprint-header">
+      <h4>Sprint 6 — QA, Edge Cases & Deployment (Weeks 11–12)</h4>
+      <span class="tag red">Ship</span>
+    </div>
+    <div class="sprint-body">
+      <ul>
+        <li>Full PRD checklist walkthrough + bug fixes</li>
+        <li>Edge case testing: no-winner draw, multiple winners, fraud attempts</li>
+        <li>Payment failure scenarios</li>
+        <li>Security audit: RLS, input validation, rate limiting</li>
+        <li>Lighthouse perf pass (target &gt;90 score)</li>
+        <li>Deploy to new Vercel account + new Supabase project</li>
+        <li><b>Milestone:</b> Live, publicly accessible URL with test credentials.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div style="margin-top:32px">
+    <h3 style="font-family:'Syne',sans-serif;margin-bottom:20px;font-size:16px;">Risk Register</h3>
+    <div class="card">
+      <div class="risk-row">
+        <div class="risk-name hlg">⚠ Payment Failure</div>
+        <div class="risk-desc">Stripe payment fails mid-cycle. User loses access. Draw entry disputed.</div>
+        <div class="risk-mit">Webhook handles invoice.payment_failed → status: lapsed. Grace period of 3 days. Automated retry email via Resend.</div>
+      </div>
+      <div class="risk-row">
+        <div class="risk-name hl3">⚠ Score Fraud</div>
+        <div class="risk-desc">User manipulates scores to match draw numbers post-draw.</div>
+        <div class="risk-mit">Scores timestamped at entry. Draw uses scores locked at draw time (snapshot). Admin override logged. Proof upload required for winners.</div>
+      </div>
+      <div class="risk-row">
+        <div class="risk-name hl2">⚠ Data Inconsistency</div>
+        <div class="risk-desc">Webhook fires twice. Prize pool miscalculated due to race condition.</div>
+        <div class="risk-mit">Stripe webhook idempotency key check. Stripe invoice ID unique constraint on transactions. DB transactions (atomic prize pool updates).</div>
+      </div>
+      <div class="risk-row">
+        <div class="risk-name hl">⚠ Draw Engine Bug</div>
+        <div class="risk-desc">Draw produces wrong match counts or wrong prize splits.</div>
+        <div class="risk-mit">Unit tests for all match-type scenarios. Simulation mode tested before live runs. Admin reviews simulation result before publishing.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============================================================ S11 CODE STARTERS ============================================================ -->
+<section class="section" id="s11">
+<div class="container">
+  <div class="section-header">
+    <div class="section-num">11</div>
+    <div class="section-title">Code Starters</div>
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif;margin-bottom:12px;font-size:15px;">Project Structure</h3>
+  <div class="code-block">
+golf-charity-platform/
+├── <span class="hl">app/</span>                          <span class="cmt"># Next.js App Router</span>
+│   ├── (public)/               <span class="cmt"># Marketing pages (no auth)</span>
+│   │   ├── page.tsx            <span class="cmt"># Homepage</span>
+│   │   ├── charities/page.tsx  <span class="cmt"># Charity directory</span>
+│   │   └── draws/page.tsx      <span class="cmt"># Public draw history</span>
+│   ├── (auth)/                 <span class="cmt"># Auth pages</span>
+│   │   ├── login/page.tsx
+│   │   └── signup/page.tsx
+│   ├── (dashboard)/            <span class="cmt"># Protected subscriber routes</span>
+│   │   ├── dashboard/page.tsx
+│   │   ├── scores/page.tsx
+│   │   └── draws/page.tsx
+│   ├── (admin)/                <span class="cmt"># Admin routes (role guard)</span>
+│   │   └── admin/
+│   │       ├── users/page.tsx
+│   │       ├── draws/page.tsx
+│   │       ├── charities/page.tsx
+│   │       └── winners/page.tsx
+│   └── api/                    <span class="cmt"># API routes</span>
+│       ├── auth/
+│       ├── scores/
+│       ├── draws/
+│       ├── charities/
+│       ├── subscriptions/
+│       ├── winners/
+│       ├── admin/
+│       └── webhooks/stripe/
+├── <span class="hl2">components/</span>                   <span class="cmt"># Atomic component library</span>
+│   ├── ui/                     <span class="cmt"># atoms: Button, Input, Badge…</span>
+│   ├── features/               <span class="cmt"># molecules + organisms</span>
+│   │   ├── scores/
+│   │   ├── draws/
+│   │   ├── charity/
+│   │   └── admin/
+│   └── layouts/
+├── <span class="hlg">lib/</span>                          <span class="cmt"># Core business logic</span>
+│   ├── supabase/               <span class="cmt"># client + server instances</span>
+│   ├── stripe/
+│   ├── draw-engine/
+│   ├── email/
+│   └── middleware/
+├── <span class="hl3">store/</span>                        <span class="cmt"># Zustand stores</span>
+│   ├── auth.store.ts
+│   ├── score.store.ts
+│   └── draw.store.ts
+├── <span class="cyan">types/</span>                        <span class="cmt"># TypeScript interfaces</span>
+│   └── index.ts
+└── middleware.ts                <span class="cmt"># Route + auth guard</span>
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif;margin-bottom:12px;margin-top:32px;font-size:15px;">Supabase Client Setup</h3>
+  <div class="code-block">
+<span class="cmt">// lib/supabase/client.ts</span>
+<span class="kw">import</span> { createBrowserClient } <span class="kw">from</span> <span class="str">'@supabase/ssr'</span>;
+
+<span class="kw">export function</span> <span class="fn">createClient</span>() {
+  <span class="kw">return</span> <span class="fn">createBrowserClient</span>(
+    process.env.<span class="key">NEXT_PUBLIC_SUPABASE_URL</span>!,
+    process.env.<span class="key">NEXT_PUBLIC_SUPABASE_ANON_KEY</span>!
+  );
+}
+
+<span class="cmt">// lib/supabase/server.ts</span>
+<span class="kw">import</span> { createServerClient } <span class="kw">from</span> <span class="str">'@supabase/ssr'</span>;
+<span class="kw">import</span> { cookies } <span class="kw">from</span> <span class="str">'next/headers'</span>;
+
+<span class="kw">export function</span> <span class="fn">createServerSupabaseClient</span>() {
+  <span class="kw">const</span> cookieStore = <span class="fn">cookies</span>();
+  <span class="kw">return</span> <span class="fn">createServerClient</span>(
+    process.env.<span class="key">NEXT_PUBLIC_SUPABASE_URL</span>!,
+    process.env.<span class="key">SUPABASE_SERVICE_ROLE_KEY</span>!,
+    { cookies: { get: (name) => cookieStore.<span class="fn">get</span>(name)?.value } }
+  );
+}
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif;margin-bottom:12px;margin-top:32px;font-size:15px;">Score API Route</h3>
+  <div class="code-block">
+<span class="cmt">// app/api/scores/route.ts</span>
+<span class="kw">import</span> { NextResponse } <span class="kw">from</span> <span class="str">'next/server'</span>;
+<span class="kw">import</span> { createServerSupabaseClient } <span class="kw">from</span> <span class="str">'@/lib/supabase/server'</span>;
+<span class="kw">import</span> { addScore } <span class="kw">from</span> <span class="str">'@/lib/score-service'</span>;
+
+<span class="kw">export async function</span> <span class="fn">POST</span>(req: <span class="type">Request</span>) {
+  <span class="kw">const</span> supabase = <span class="fn">createServerSupabaseClient</span>();
+  <span class="kw">const</span> { data: { user } } = <span class="kw">await</span> supabase.auth.<span class="fn">getUser</span>();
+  <span class="kw">if</span> (!user) <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ error: <span class="str">'Unauthorized'</span> }, { status: <span class="num">401</span> });
+
+  <span class="kw">const</span> { value, played_at } = <span class="kw">await</span> req.<span class="fn">json</span>();
+
+  <span class="kw">try</span> {
+    <span class="kw">const</span> result = <span class="kw">await</span> <span class="fn">addScore</span>(user.id, value, <span class="kw">new</span> <span class="fn">Date</span>(played_at));
+    <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ data: result });
+  } <span class="kw">catch</span> (err: <span class="kw">any</span>) {
+    <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ error: err.message }, { status: <span class="num">400</span> });
+  }
+}
+
+<span class="kw">export async function</span> <span class="fn">GET</span>(req: <span class="type">Request</span>) {
+  <span class="kw">const</span> supabase = <span class="fn">createServerSupabaseClient</span>();
+  <span class="kw">const</span> { data: { user } } = <span class="kw">await</span> supabase.auth.<span class="fn">getUser</span>();
+  <span class="kw">if</span> (!user) <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ error: <span class="str">'Unauthorized'</span> }, { status: <span class="num">401</span> });
+
+  <span class="kw">const</span> { data } = <span class="kw">await</span> supabase
+    .from(<span class="str">'scores'</span>)
+    .select(<span class="str">'*'</span>)
+    .eq(<span class="str">'user_id'</span>, user.id)
+    .order(<span class="str">'played_at'</span>, { ascending: <span class="kw">false</span> })
+    .limit(<span class="num">5</span>);
+
+  <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ data });
+}
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif;margin-bottom:12px;margin-top:32px;font-size:15px;">Stripe Webhook Handler</h3>
+  <div class="code-block">
+<span class="cmt">// app/api/webhooks/stripe/route.ts</span>
+<span class="kw">import</span> Stripe <span class="kw">from</span> <span class="str">'stripe'</span>;
+<span class="kw">import</span> { NextResponse } <span class="kw">from</span> <span class="str">'next/server'</span>;
+<span class="kw">import</span> { processSubscriptionPayment, handleCancellation, handlePaymentFailed } <span class="kw">from</span> <span class="str">'@/lib/subscription-service'</span>;
+
+<span class="kw">const</span> stripe = <span class="kw">new</span> <span class="fn">Stripe</span>(process.env.<span class="key">STRIPE_SECRET_KEY</span>!);
+
+<span class="kw">export async function</span> <span class="fn">POST</span>(req: <span class="type">Request</span>) {
+  <span class="kw">const</span> sig = req.headers.<span class="fn">get</span>(<span class="str">'stripe-signature'</span>)!;
+  <span class="kw">const</span> body = <span class="kw">await</span> req.<span class="fn">text</span>();
+
+  <span class="kw">let</span> event: <span class="type">Stripe.Event</span>;
+  <span class="kw">try</span> {
+    event = stripe.webhooks.<span class="fn">constructEvent</span>(body, sig, process.env.<span class="key">STRIPE_WEBHOOK_SECRET</span>!);
+  } <span class="kw">catch</span> {
+    <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ error: <span class="str">'Invalid signature'</span> }, { status: <span class="num">400</span> });
+  }
+
+  <span class="kw">switch</span> (event.type) {
+    <span class="kw">case</span> <span class="str">'invoice.payment_succeeded'</span>:
+      <span class="kw">await</span> <span class="fn">processSubscriptionPayment</span>(event.data.object <span class="kw">as</span> <span class="type">Stripe.Invoice</span>); <span class="kw">break</span>;
+    <span class="kw">case</span> <span class="str">'invoice.payment_failed'</span>:
+      <span class="kw">await</span> <span class="fn">handlePaymentFailed</span>(event.data.object <span class="kw">as</span> <span class="type">Stripe.Invoice</span>); <span class="kw">break</span>;
+    <span class="kw">case</span> <span class="str">'customer.subscription.deleted'</span>:
+      <span class="kw">await</span> <span class="fn">handleCancellation</span>(event.data.object <span class="kw">as</span> <span class="type">Stripe.Subscription</span>); <span class="kw">break</span>;
+  }
+  <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ received: <span class="kw">true</span> });
+}
+  </div>
+</div>
+</section>
+
+<!-- ============================================================ S12 DEPLOYMENT ============================================================ -->
+<section class="section" id="s12">
+<div class="container">
+  <div class="section-header">
+    <div class="section-num">12</div>
+    <div class="section-title">Deployment Guide</div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:32px">
+    <div>
+      <h3 style="font-family:'Syne',sans-serif;margin-bottom:16px;font-size:16px;">Deployment Stack</h3>
+      <div class="card card-accent" style="margin-bottom:12px">
+        <h3>Frontend + API Routes → Vercel</h3>
+        <p>New Vercel account. Connect GitHub repo. Auto-deploy on push to main. Edge functions for API routes.</p>
+      </div>
+      <div class="card card-purple" style="margin-bottom:12px">
+        <h3>Database → Supabase</h3>
+        <p>New Supabase project. PostgreSQL. Row Level Security enabled. Storage bucket for winner proofs.</p>
+      </div>
+      <div class="card card-gold">
+        <h3>Draw Engine CRON → Vercel Cron Jobs</h3>
+        <p>vercel.json configures monthly CRON trigger on /api/admin/draws/execute (authenticated with CRON_SECRET header).</p>
+      </div>
+    </div>
+    <div>
+      <h3 style="font-family:'Syne',sans-serif;margin-bottom:16px;font-size:16px;">Deployment Steps</h3>
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content"><h4>Create New Supabase Project</h4><p>supabase.com → New project. Copy Project URL + anon key + service role key. Run schema migrations via Supabase SQL editor.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content"><h4>Create New Vercel Account</h4><p>vercel.com → Sign up. Import GitHub repo. Set Framework Preset: Next.js.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content"><h4>Configure Stripe</h4><p>stripe.com → Create products (monthly + yearly prices). Add webhook endpoint pointing to /api/webhooks/stripe. Copy webhook signing secret.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content"><h4>Set Environment Variables</h4><p>Vercel project settings → Environment Variables → add all vars below for Production + Preview.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-content"><h4>Deploy & Verify</h4><p>Push to main → Vercel auto-deploys. Test all PRD checklist items against live URL.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif;margin-bottom:16px;font-size:16px;">Environment Variables</h3>
+  <div class="env-var"><span class="env-key">NEXT_PUBLIC_SUPABASE_URL</span><span class="env-val">https://[project-ref].supabase.co</span></div>
+  <div class="env-var"><span class="env-key">NEXT_PUBLIC_SUPABASE_ANON_KEY</span><span class="env-val">eyJhbGci... (from Supabase dashboard)</span></div>
+  <div class="env-var"><span class="env-key">SUPABASE_SERVICE_ROLE_KEY</span><span class="env-val">eyJhbGci... (server-side only, never expose)</span></div>
+  <div class="env-var"><span class="env-key">STRIPE_SECRET_KEY</span><span class="env-val">sk_live_... (use sk_test_ for dev)</span></div>
+  <div class="env-var"><span class="env-key">NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY</span><span class="env-val">pk_live_...</span></div>
+  <div class="env-var"><span class="env-key">STRIPE_WEBHOOK_SECRET</span><span class="env-val">whsec_... (from Stripe webhook dashboard)</span></div>
+  <div class="env-var"><span class="env-key">STRIPE_MONTHLY_PRICE_ID</span><span class="env-val">price_... (Stripe price ID for monthly plan)</span></div>
+  <div class="env-var"><span class="env-key">STRIPE_YEARLY_PRICE_ID</span><span class="env-val">price_... (Stripe price ID for yearly plan)</span></div>
+  <div class="env-var"><span class="env-key">RESEND_API_KEY</span><span class="env-val">re_... (from resend.com)</span></div>
+  <div class="env-var"><span class="env-key">NEXT_PUBLIC_APP_URL</span><span class="env-val">https://your-vercel-domain.vercel.app</span></div>
+  <div class="env-var"><span class="env-key">CRON_SECRET</span><span class="env-val">random 32-char secret for CRON auth</span></div>
+  <div class="env-var"><span class="env-key">NEXT_PUBLIC_SUPABASE_BUCKET</span><span class="env-val">winner-proofs (Supabase Storage bucket name)</span></div>
+
+  <div style="margin-top:24px">
+    <div class="code-block">
+<span class="cmt">// vercel.json — CRON for monthly draw</span>
+{
+  <span class="str">"crons"</span>: [
+    {
+      <span class="str">"path"</span>: <span class="str">"/api/cron/monthly-draw"</span>,
+      <span class="str">"schedule"</span>: <span class="str">"0 9 1 * *"</span>   <span class="cmt">// 9am on 1st of every month</span>
+    }
+  ]
+}
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============================================================ S13 SCALABILITY ============================================================ -->
+<section class="section" id="s13">
+<div class="container">
+  <div class="section-header">
+    <div class="section-num">13</div>
+    <div class="section-title">Scalability & Future Roadmap</div>
+  </div>
+
+  <div class="grid-2">
+    <div class="grid-2">
+      <div class="card card-accent">
+        <h3>📱 Mobile App</h3>
+        <p>API-first architecture means React Native / Expo app shares all API routes. Supabase SDK works natively on mobile. Score entry optimized for touch.</p>
+      </div>
+      <div class="card card-purple">
+        <h3>🏢 Corporate Accounts</h3>
+        <p>Add <code>teams</code> table. Team admin role. Bulk subscription discounts via Stripe. Shared charity allocation. Team leaderboard draw.</p>
+      </div>
+      <div class="card card-gold">
+        <h3>🌍 Multi-Country</h3>
+        <p>Stripe multi-currency active. <code>country</code> on users table. i18n via next-intl. Tax tables per region. Charity filtering by country.</p>
+      </div>
+      <div class="card card-cyan">
+        <h3>📣 Campaign Module</h3>
+        <p>Time-limited special draws (charity events, golf days). Separate campaign draw table. Partner charity campaigns with boosted prize pools.</p>
+      </div>
+    </div>
+    <div>
+      <h3 style="font-family:'Syne',sans-serif;margin-bottom:16px;font-size:15px;">Load Optimization</h3>
+      <ul style="color:var(--muted);font-size:13px;padding-left:0;list-style:none">
+        <li style="margin-bottom:10px">→ <b style="color:var(--text)">ISR on charity directory</b> — revalidate every 1hr. No DB hit per page view.</li>
+        <li style="margin-bottom:10px">→ <b style="color:var(--text)">React Server Components</b> — dashboard data fetched server-side, zero client JS for static parts.</li>
+        <li style="margin-bottom:10px">→ <b style="color:var(--text)">Supabase pgBouncer</b> — connection pooling handles concurrent users without DB exhaustion.</li>
+        <li style="margin-bottom:10px">→ <b style="color:var(--text)">Vercel Edge Network</b> — global CDN for static assets and ISR pages.</li>
+        <li style="margin-bottom:10px">→ <b style="color:var(--text)">Draw engine isolation</b> — extracted to dedicated serverless function at scale. Can move to Render worker.</li>
+        <li style="margin-bottom:10px">→ <b style="color:var(--text)">DB indexes</b> — all FK columns, user_id + played_at composite, draw status, subscription status.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+</section>
+
+</main>
+
+<footer>
+  <p>Golf Charity Platform · Full Stack Technical Blueprint · Prepared for <span>Digital Heroes</span> PRD · v1.0 · March 2026</p>
+  <p style="margin-top:8px">Stack: Next.js 14 · Supabase · Stripe · Vercel · TypeScript · Tailwind · Framer Motion · Zustand · Resend</p>
+</footer>
+
+</body>
+</html>
